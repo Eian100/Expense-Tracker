@@ -1,19 +1,22 @@
+import calendar
+import datetime
+from typing import List
 from expense import Expense
 
 
 def main():
     print(f"🎯 Running Expense Tracker!")
     expense_file_path = "expenses.csv"
+    budget = 2000
 
     # Get user input for expense.
     expense = get_user_expense()
-    print(expense)
 
     # Write their expense to a file.
     save_expense_to_file(expense, expense_file_path)
 
     # Read file and summarize expenses.
-    summarize_expenses(expense_file_path)
+    summarize_expenses(expense_file_path, budget)
 
     
 
@@ -23,11 +26,11 @@ def get_user_expense():
     expense_amount = float(input("Enter expense amount: "))
 
     expense_categories = [
-        "Food",
-        "Home",
-        "Work",
-        "Fun",
-        "Other"
+        "🍣 Food",
+        "🏠 Home",
+        "💼 Work",
+        "🥳 Fun",
+        "✨ Other"
     ]
 
     while True:
@@ -40,7 +43,7 @@ def get_user_expense():
         try:
             selected_index = int(input(f"Enter category number {value_range}: ")) - 1
         except ValueError:
-            print(f"Invalid selection. Please try again.")
+            print(f"❌ Invalid selection. Please try again.")
             continue
 
         if selected_index in range (len(expense_categories)):
@@ -48,7 +51,7 @@ def get_user_expense():
             new_expense = Expense(name = expense_name, category=selected_category, amount=expense_amount)
             return new_expense
         else:
-            print(f"Invalid selection. Please try again.")
+            print(f"❌ Invalid selection. Please try again.")
             
         
 
@@ -58,13 +61,50 @@ def save_expense_to_file(expense: Expense, expense_file_path):
         f.write(f"{expense.name}, {expense.amount}, {expense.category}\n")
     
 
-def summarize_expenses(expense_file_path):
+def summarize_expenses(expense_file_path, budget):
     print(f"🎯 Summarizing User Expenses")
-    expenses = []
+    expenses: list[Expense] = []
     with open(expense_file_path, "r") as f:
         lines = f.readlines()
         for line in lines:
-            stripped_line = line.strip()
+            expense_name, expense_amount, expense_category = line.strip().split(",")
+            line_expense = Expense(
+                name=expense_name,
+                amount=float(expense_amount),
+                category=expense_category
+            )
+            expenses.append(line_expense)
+
+    amount_by_category = {}
+    for expense in expenses:
+        key = expense.category
+        if key in amount_by_category:
+            amount_by_category[key] += expense.amount
+        else:
+            amount_by_category[key] = expense.amount
+    
+    print("Expenses  by Category: ")
+    for key, amount in amount_by_category.items():
+        print(f" {key}: ${amount: .2f}")
+
+    total_spent = sum([expense.amount for expense in expenses])
+    print(f"💵 Total spent: ${total_spent: .2f}")
+
+    remaining_budget = budget - total_spent
+    print(f"✅ Remaining budget: ${remaining_budget: .2f} this month.")
+
+
+    now = datetime.datetime.now()
+
+    days_in_month = calendar.monthrange(now.year, now.month)[1]
+    days_remaining = days_in_month - now.day
+    # print("Remaining days in month: ", days_remaining) optional remaining days print
+
+    daily_budget = remaining_budget / days_remaining
+    print(green(f"👉 Your daily budget for the rest of the month is: ${daily_budget: .2f}"))
+
+def green(text):
+    return f"\033[92m{text}\033[0m"
 
 if __name__ == "__main__":
     main()
