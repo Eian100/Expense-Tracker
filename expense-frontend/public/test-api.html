@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Connection Test</h1>
+    <button onclick="testHealth()">Test Health</button>
+    <button onclick="testAddExpense()">Test Add Expense</button>
+    <div id="result"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        async function testHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                document.getElementById('result').innerHTML = `Health check: ${JSON.stringify(data)}`;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `Health check failed: ${error.message}`;
+            }
+        }
+        
+        async function testAddExpense() {
+            try {
+                const response = await fetch(`${API_BASE}/expenses`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Browser test expense',
+                        amount: 5.99,
+                        category: 'Food'
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('result').innerHTML = `Add expense: ${JSON.stringify(data)}`;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `Add expense failed: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

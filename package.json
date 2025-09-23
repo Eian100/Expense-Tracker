@@ -1,0 +1,27 @@
+{
+  "name": "expense-tracker",
+  "version": "1.0.0",
+  "description": "A modern expense tracking application",
+  "scripts": {
+    "start": "chmod +x ./start.sh && ./start.sh",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd expense-backend && source .venv/bin/activate && uvicorn main:app --reload --port 8000",
+    "dev:frontend": "cd expense-frontend && npm run dev",
+    "build": "cd expense-frontend && npm run build",
+    "install:all": "cd expense-backend && pip install -r requirements.txt && cd ../expense-frontend && npm install",
+    "test": "cd expense-frontend && npm run test"
+  },
+  "keywords": [
+    "expense-tracker",
+    "react",
+    "fastapi",
+    "mongodb",
+    "tailwindcss",
+    "personal-finance"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
